@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>reveal.js</title>
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/black.css">
+
+    <!-- Theme used for syntax highlighted code -->
+    <link rel="stylesheet" href="plugin/highlight/monokai.css">
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <section data-markdown>
+                <textarea data-template>
+					## Entwicklung eines Spiels
+
+					### für den
+					<!-- ![Gameboy Logo](img/gameboy.png) -->
+					![Gameboy Logo](img/gameboy.png)
+					</textarea>
+            </section>
+            <section data-markdown>
+                <textarea data-template>
+						## Motivation
+						- **Lernen einer neuen Programmiersprache**
+						- **Hardwarenahes entwickeln**
+						- **Interesse an Retrospielen**
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						## Tools & Technologien für die Entwicklung
+
+						- **C** (Programmiersprache)
+						- **GBDK** (GameBoy Development Kit)
+						- **Emulicious** (Emulator)
+						- **Gameboy Tile Designer** (Tile- und Sprite-Editor)
+						- **Aseprite** (Animation und Sprite-Editor)
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						## Hello World auf dem Gameboy
+						- **Einrichten der Entwicklungsumgebung**
+						- **Erstellen eines einfachen C-Programms**
+						- **Kompilieren mit RGBDS**
+						- **Testen im Emulator**
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/screenshot-helloworld.png" id="hello-world" style="max-width: 100%; height: auto;">
+						</div>
+
+
+						#include <gb/gb.h>
+						#include <stdio.h>
+
+						void main()
+						{
+							printf("Hello World!");
+							while(1) wait_vbl_done();
+						}
+					
+					</textarea>
+            </section>
+
+            <!-- <section data-markdown>
+                <textarea data-template>
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/launch-json.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+				</textarea>
+            </section> -->
+
+            <section data-markdown>
+                <textarea data-template>
+					**Das Gameboy-Joypad**
+
+					| Taste     | Hex   | Binär     |
+					|-----------|-------|-----------|
+					| J_A       | 0x01  | 00000001  |
+					| J_B       | 0x02  | 00000010  |
+					| J_SELECT  | 0x04  | 00000100  |
+					| J_START   | 0x08  | 00001000  |
+					| J_RIGHT   | 0x10  | 00010000  |
+					| J_LEFT    | 0x20  | 00100000  |
+					| J_UP      | 0x40  | 01000000  |
+					| J_DOWN    | 0x80  | 10000000  |
+
+					*Diese Werte werden verwendet, um die Eingaben des Gameboy-Joypads im Programm abzufragen.*
+
+					</textarea>
+            </section>
+            <section data-markdown>
+                <textarea data-template>
+
+
+```C 
+void main()
+{
+	// Joypad-Buttons
+	// 8-Bit Integer -> joypad() returnt eine 8-Bitmaske und jede Taste entspricht einem Bit -> Wert wird
+	// in der Variable "buttons" gespeichert und kann abgefragt werden
+
+	UBYTE mButtons;
+
+	printf("Press any button!");
+
+	while (1)
+	{
+		mButtons = joypad();
+
+		if (mButtons & J_A)
+		{
+			printf("A \n");
+		}
+
+		if (mButtons & J_B)
+		{
+			printf("B \n");
+		}
+
+		if (mButtons & J_UP)
+		{
+			printf("UP \n");
+		}
+
+		if (mButtons & J_LEFT)
+		{
+			printf("LEFT \n");
+		}
+
+		if (mButtons & J_RIGHT)
+		{
+			printf("RIGHT \n");
+		}
+
+		if (mButtons & J_DOWN)
+		{
+			printf("DOWN \n");
+		}
+
+		if (mButtons & J_START)
+		{
+			printf("START \n");
+		}
+
+		if (mButtons & J_SELECT)
+		{
+			printf("SELECT \n");
+		}
+
+		while (mButtons = joypad());
+		// Warten, bis die Taste losgelassen wird
+		// Damit wird verhindert, dass die Taste mehrfach erkannt wird, solange sie gedrückt bleibt
+	}
+}
+
+```
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+					**Sprite erstellen und laden**
+
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/GameboyTileDesigner.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+						<div class="zoomable">
+							<img src="img/SpriteLoaded.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+					**Wie funktionieren Tiles?**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/tiles.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+						<div class="zoomable">
+							<img src="img/bits.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						```C
+void setup_cat(int start_x, int start_y);
+void setup_cat_home(void);
+
+void setup_cat(int start_x, int start_y)
+{
+
+    set_sprite_data(0, cat_size, cat);
+
+    for (int i = 0; i < cat_size; i++)
+    {
+        set_sprite_tile(i, cat_tilemap[i]);
+    }
+
+    int tile_width = 8;
+    int tile_height = 8;
+    int sprite_index = 0;
+
+    for (int row = 0; row < 4; row++)
+    {
+        for (int col = 0; col < 4; col++)
+        {
+            move_sprite(sprite_index, start_x + col * tile_width, start_y + row * tile_height);
+            sprite_index++;
+            if (sprite_index > 15)
+                break;
+        }
+    }
+
+    SHOW_SPRITES; // Show the sprites on the screen
+}
+
+void setup_cat_home()
+{
+    setup_cat(100, 100);
+}
+						```
+					</textarea>
+
+            </section>
+
+
+            <section data-markdown>
+                <textarea data-template>
+					**Die Bildschirm-Layer des Gameboys**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/Layers.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+					**Auswahl eines Haustieres**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/SelectAPet.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+						<div class="zoomable">
+							<img src="img/finalSelect.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						**Keyboard um einen Namen zu vergeben**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/pet-name.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+						<div class="zoomable">
+							<img src="img/keyboard_code.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						**Homescreen nach der Auswahl eines Haustieres**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/dog_selected.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+						<div class="zoomable">
+							<img src="img/cat_selected.png" style="max-width: 100%; height: auto;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+
+
+            <section data-markdown>
+                <textarea data-template>
+						**HUD mit Namensanzeige und Textfeld**
+					<div class="img-container">
+						<div class="zoomable">
+							<img src="img/hud_cat.png" style="max-width: 100%; height: auto; margin-right: 50px;">
+						</div>
+					<div class="zoomable">
+						<img src="img/hud_dog.png" style="max-width: 100%; height: auto;">
+					</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						**Memory Banks**
+						<div class="img-container-vertical">
+						<div class="zoomable">
+						<img src="img/DifferentMemoryBanks-1.webp" style="max-width: 100%; margin-right: 50px; height: auto;">
+						</div>
+						<div class="zoomable">
+						<img src="img/error-overflow.png" style="max-width: 80%; height: auto;">
+						</div>
+					</div>
+					</textarea>
+            </section>
+            <section data-markdown>
+                <textarea data-template>
+						**Debugging**
+					<div class="img-container">
+						<div class="zoomable" >
+							<img id="debugging" src="img/debugging.png">
+						</div>
+						<div class="zoomable">
+							<img id="debugging" src="img/debugger_2.png">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+						**Fertiger Homescreen**  
+						**Gameloop, Sprite-Animation, Statusanzeige**
+					<div class="img-container">
+						<div class="zoomable" >
+							<img id="debugging" src="img/hud_cat_final.png">
+						</div>
+						<div class="zoomable">
+							<img id="debugging" src="img/hud_dog_final.png">
+						</div>
+					</div>
+					</textarea>
+            </section>
+
+            <section data-markdown>
+                <textarea data-template>
+					## Fazit
+				</textarea>
+            </section>
+        </div>
+    </div>
+
+    <style>
+        /* custom.css */
+        
+        #hello-world {
+            margin-right: 200px;
+        }
+        
+        .reveal h2 {
+            color: #00ffff;
+            font-size: 1 em;
+        }
+        
+        .reveal h3 {
+            color: #ffa500;
+            font-size: 0.9em;
+        }
+        
+        .reveal pre code {
+            font-size: 0.8em;
+            line-height: 1.4em;
+            background-color: #111;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .reveal section img {
+            max-height: 300px;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .reveal ul {
+            font-size: 0.8em;
+            line-height: 1.6em;
+        }
+        
+        .reveal table {
+            font-size: 0.7em;
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .img-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: space-between;
+        }
+        
+        .img-container-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .zoomable {
+            transition: transform 0.3s;
+            cursor: zoom-in;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px;
+        }
+        
+        #debugging {
+            max-width: 100%;
+            height: auto;
+            transition: transform 0.3s;
+        }
+        
+        .zoomable.zoomed {
+            transform: scale(2.1);
+            cursor: zoom-out;
+            z-index: 10;
+        }
+    </style>
+    <script src="dist/reveal.js"></script>
+    <script src="plugin/notes/notes.js"></script>
+    <script src="plugin/markdown/markdown.js"></script>
+    <script src="plugin/highlight/highlight.js"></script>
+    <script>
+        // More info about initialization & config:
+        // - https://revealjs.com/initialization/
+        // - https://revealjs.com/config/
+        Reveal.initialize({
+            hash: true,
+
+            // Learn about plugins: https://revealjs.com/plugins/
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes]
+        });
+    </script>
+    <script>
+        document.querySelectorAll('.zoomable').forEach(function(img) {
+            img.addEventListener('click', function() {
+                img.classList.toggle('zoomed');
+            });
+        });
+    </script>
+</body>
+
+</html>
